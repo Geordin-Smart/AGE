@@ -197,7 +197,7 @@ include __DIR__ . '/includes/header.php';
                     </div>
                     <div style="font-size: 0.82rem; color: #334155; line-height: 1.6;">
                         <strong>Période :</strong> <?= htmlspecialchars($document['period_label']) ?><br>
-                        <strong>Mode :</strong> Paie <?= htmlspecialchars($document['type_remuneration']) ?> (<?= number_format($document['nb_jours_travailles'], 1) ?> j comptabilisés)<br>
+                        <strong>Mode :</strong> Paie <?= htmlspecialchars($document['type_remuneration']) ?> (<?= number_format($document['nb_jours_travailles'], 0) ?> j comptabilisés)<br>
                         <strong>Règlement :</strong> <?= htmlspecialchars($document['mode_paiement']) ?><br>
                         <strong>Date valeur :</strong> <?= date('d/m/Y', strtotime($document['generated_at'])) ?>
                     </div>
@@ -217,7 +217,7 @@ include __DIR__ . '/includes/header.php';
                         <td>
                             <strong>Salaire de Base</strong>
                             <span style="font-size: 0.72rem; color: #64748b; display: block;">
-                                <?= ($document['type_remuneration'] === 'journalier') ? number_format($document['nb_jours_travailles'], 1) . ' jours à ' . number_format($document['taux_journalier_ou_base'], 0, ',', ' ') . ' FCFA' : 'Base mensuelle conventionnelle' ?>
+                                <?= ($document['type_remuneration'] === 'journalier') ? number_format($document['nb_jours_travailles'], 0) . ' jours à ' . number_format($document['taux_journalier_ou_base'], 0, ',', ' ') . ' FCFA' : 'Base mensuelle conventionnelle' ?>
                             </span>
                         </td>
                         <td style="text-align: right; font-weight: 600;">

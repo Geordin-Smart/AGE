@@ -1,6 +1,5 @@
 -- Base de données AGE (Application de Gestion des Employés)
-CREATE DATABASE IF NOT EXISTS `age_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `age_db`;
+
 
 -- Table des utilisateurs / Configuration Entreprise
 CREATE TABLE IF NOT EXISTS `users` (
