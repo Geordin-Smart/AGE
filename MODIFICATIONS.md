@@ -135,6 +135,16 @@ L'application fonctionne localement avec XAMPP, Apache et MySQL. Internet n'est 
 
 Fichier concerne : `generate_payslip.php`.
 
+## Parametrage des cotisations salariales
+
+- Ajout de taux et plafonds CNSS/CNAMGS modifiables par entreprise, sans taux reglementaires predefinis.
+- Le calcul automatique s'active seulement lorsque les deux taux salariaux sont renseignes; les plafonds peuvent rester vides.
+- Tant que les taux ne sont pas configures, le montant des cotisations reste saisissable manuellement.
+- Les calculs automatiques s'appliquent a la base de remuneration saisie, hors primes et indemnites; cette assiette doit etre verifiee selon les textes applicables.
+- Les montants des bulletins deja emis ne sont pas recalcules lorsque les parametres changent.
+
+Fichiers principaux : `config/database.php`, `install.sql`, `settings.php` et `generate_payslip.php`.
+
 ## Format A4 des documents telecharges
 
 - Les contrats et bulletins PDF telecharges utilisent le meme format A4 portrait et les memes marges de 25 mm que l'impression directe.

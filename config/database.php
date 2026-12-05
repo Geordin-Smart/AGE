@@ -40,6 +40,16 @@ function ensureTenantSchema(PDO $db) {
         locked_until DATETIME NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+    $db->exec("CREATE TABLE IF NOT EXISTS payroll_settings (
+        user_id INT NOT NULL PRIMARY KEY,
+        cnss_employee_rate DECIMAL(6,3) NULL,
+        cnss_employee_ceiling DECIMAL(12,2) NULL,
+        cnamgs_employee_rate DECIMAL(6,3) NULL,
+        cnamgs_employee_ceiling DECIMAL(12,2) NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        CONSTRAINT fk_payroll_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
     foreach (['employees', 'contracts'] as $table) {
         $categoryColumn = $db->query("SHOW COLUMNS FROM `$table` LIKE 'categorie'")->fetch();
         if ($categoryColumn && stripos($categoryColumn['Type'], 'enum(') === 0) {
@@ -103,6 +113,30 @@ function ensureTenantSchema(PDO $db) {
     if (!in_array('fk_employee_user', $foreignKeys, true)) {
         $db->exec("ALTER TABLE employees ADD CONSTRAINT fk_employee_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE");
     }
+}
+
+function hasConfiguredEmployeeSocialContributions(array $rules): bool
+{
+    return isset($rules['cnss_employee_rate'], $rules['cnamgs_employee_rate']);
+}
+
+function calculateEmployeeSocialContributions(float $base, array $rules): float
+{
+    $total = 0.0;
+
+    foreach ([
+        ['rate' => 'cnss_employee_rate', 'ceiling' => 'cnss_employee_ceiling'],
+        ['rate' => 'cnamgs_employee_rate', 'ceiling' => 'cnamgs_employee_ceiling'],
+    ] as $contribution) {
+        $contributionBase = $base;
+        $ceiling = $rules[$contribution['ceiling']] ?? null;
+        if ($ceiling !== null && $ceiling !== '') {
+            $contributionBase = min($contributionBase, (float)$ceiling);
+        }
+        $total += round($contributionBase * (float)$rules[$contribution['rate']] / 100);
+    }
+
+    return $total;
 }
 
 function getLoginLockRemainingSeconds(PDO $db, string $ipAddress): int

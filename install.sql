@@ -26,6 +26,17 @@ CREATE TABLE IF NOT EXISTS `login_attempts` (
     `locked_until` DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Paramètres configurables des cotisations salariales (sans taux réglementaires présupposés)
+CREATE TABLE IF NOT EXISTS `payroll_settings` (
+    `user_id` INT NOT NULL PRIMARY KEY,
+    `cnss_employee_rate` DECIMAL(6,3) NULL,
+    `cnss_employee_ceiling` DECIMAL(12,2) NULL,
+    `cnamgs_employee_rate` DECIMAL(6,3) NULL,
+    `cnamgs_employee_ceiling` DECIMAL(12,2) NULL,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_payroll_settings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Table des employés
 CREATE TABLE IF NOT EXISTS `employees` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,

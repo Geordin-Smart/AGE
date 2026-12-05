@@ -38,6 +38,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
     }
 
+    if ($_POST['action'] === 'update_payroll_rules') {
+        requireValidCsrfToken();
+
+        $rateFields = ['cnss_employee_rate', 'cnamgs_employee_rate'];
+        $ceilingFields = ['cnss_employee_ceiling', 'cnamgs_employee_ceiling'];
+        $payrollRules = [
+            'cnss_employee_rate' => null,
+            'cnss_employee_ceiling' => null,
+            'cnamgs_employee_rate' => null,
+            'cnamgs_employee_ceiling' => null,
+        ];
+
+        foreach (array_merge($rateFields, $ceilingFields) as $field) {
+            $submittedValue = $_POST[$field] ?? '';
+            if (!is_scalar($submittedValue)) {
+                $error = "Vérifiez les taux et plafonds saisis.";
+                break;
+            }
+            $value = trim((string)$submittedValue);
+            if ($value === '') {
+                $payrollRules[$field] = null;
+                continue;
+            }
+
+            if (!is_numeric($value) || (float)$value < 0
+                || (in_array($field, $rateFields, true) && (float)$value > 100)
+                || (in_array($field, $ceilingFields, true) && (float)$value <= 0)) {
+                $error = "Vérifiez les taux (de 0 à 100 %) et les plafonds (supérieurs à 0).";
+                break;
+            }
+
+            $payrollRules[$field] = (float)$value;
+        }
+
+        $cnssRateSet = $payrollRules['cnss_employee_rate'] !== null;
+        $cnamgsRateSet = $payrollRules['cnamgs_employee_rate'] !== null;
+        if ($error === '' && $cnssRateSet !== $cnamgsRateSet) {
+            $error = "Renseignez les deux taux ou laissez-les tous les deux vides.";
+        }
+
+        if ($error === '') {
+            $stmt = $db->prepare("INSERT INTO payroll_settings
+                (user_id, cnss_employee_rate, cnss_employee_ceiling, cnamgs_employee_rate, cnamgs_employee_ceiling)
+                VALUES (?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    cnss_employee_rate = VALUES(cnss_employee_rate),
+                    cnss_employee_ceiling = VALUES(cnss_employee_ceiling),
+                    cnamgs_employee_rate = VALUES(cnamgs_employee_rate),
+                    cnamgs_employee_ceiling = VALUES(cnamgs_employee_ceiling)");
+            $stmt->execute([
+                $userId,
+                $payrollRules['cnss_employee_rate'],
+                $payrollRules['cnss_employee_ceiling'],
+                $payrollRules['cnamgs_employee_rate'],
+                $payrollRules['cnamgs_employee_ceiling'],
+            ]);
+            $success = "Paramètres de cotisations enregistrés. Ils s'appliqueront aux nouveaux bulletins.";
+        }
+    }
+
     if ($_POST['action'] === 'update_security') {
         $login_email = trim($_POST['login_email'] ?? '');
         $new_password = trim($_POST['new_password'] ?? '');
@@ -72,6 +132,16 @@ $company = $stmt->fetch();
 if (!$company) {
     $company = getCompanyConfig();
 }
+
+$stmt = $db->prepare("SELECT cnss_employee_rate, cnss_employee_ceiling, cnamgs_employee_rate, cnamgs_employee_ceiling
+    FROM payroll_settings WHERE user_id = ?");
+$stmt->execute([$userId]);
+$payrollRules = $stmt->fetch() ?: [
+    'cnss_employee_rate' => null,
+    'cnss_employee_ceiling' => null,
+    'cnamgs_employee_rate' => null,
+    'cnamgs_employee_ceiling' => null,
+];
 
 include __DIR__ . '/includes/header.php';
 ?>
@@ -192,6 +262,46 @@ include __DIR__ . '/includes/header.php';
         </form>
     </div>
 
+</div>
+
+<div class="card-glass" style="margin-top: 20px;">
+    <div class="card-header-flex">
+        <h3 class="card-title">
+            <i class="fa-solid fa-calculator"></i> Paramètres des cotisations salariales
+        </h3>
+    </div>
+    <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+        Saisissez les taux et plafonds vérifiés applicables à votre entreprise. Les champs laissés vides ne sont pas configurés; aucune valeur réglementaire n'est présupposée. Le calcul porte sur la base de rémunération saisie, hors primes et indemnités. Les changements concernent les nouveaux bulletins, pas ceux déjà émis.
+    </p>
+    <form method="POST" action="settings.php">
+        <input type="hidden" name="action" value="update_payroll_rules">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken()) ?>">
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" for="cnss_employee_rate">Taux salarial CNSS (%)</label>
+                <input type="number" step="0.001" min="0" max="100" id="cnss_employee_rate" name="cnss_employee_rate" class="form-control" value="<?= htmlspecialchars((string)($payrollRules['cnss_employee_rate'] ?? '')) ?>">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cnss_employee_ceiling">Plafond de l'assiette CNSS (FCFA)</label>
+                <input type="number" step="0.01" min="0.01" id="cnss_employee_ceiling" name="cnss_employee_ceiling" class="form-control" value="<?= htmlspecialchars((string)($payrollRules['cnss_employee_ceiling'] ?? '')) ?>">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cnamgs_employee_rate">Taux salarial CNAMGS (%)</label>
+                <input type="number" step="0.001" min="0" max="100" id="cnamgs_employee_rate" name="cnamgs_employee_rate" class="form-control" value="<?= htmlspecialchars((string)($payrollRules['cnamgs_employee_rate'] ?? '')) ?>">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cnamgs_employee_ceiling">Plafond de l'assiette CNAMGS (FCFA)</label>
+                <input type="number" step="0.01" min="0.01" id="cnamgs_employee_ceiling" name="cnamgs_employee_ceiling" class="form-control" value="<?= htmlspecialchars((string)($payrollRules['cnamgs_employee_ceiling'] ?? '')) ?>">
+            </div>
+        </div>
+
+        <div style="text-align: right; margin-top: 10px;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> Enregistrer les cotisations
+            </button>
+        </div>
+    </form>
 </div>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

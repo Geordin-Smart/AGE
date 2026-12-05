@@ -10,6 +10,17 @@ $stmtEmployees = $db->prepare("SELECT * FROM employees WHERE statut = 'actif' AN
 $stmtEmployees->execute([(int)$_SESSION['user_id']]);
 $employees = $stmtEmployees->fetchAll();
 
+$stmtPayrollRules = $db->prepare("SELECT cnss_employee_rate, cnss_employee_ceiling, cnamgs_employee_rate, cnamgs_employee_ceiling
+    FROM payroll_settings WHERE user_id = ?");
+$stmtPayrollRules->execute([(int)$_SESSION['user_id']]);
+$payrollRules = $stmtPayrollRules->fetch() ?: [
+    'cnss_employee_rate' => null,
+    'cnss_employee_ceiling' => null,
+    'cnamgs_employee_rate' => null,
+    'cnamgs_employee_ceiling' => null,
+];
+$socialRulesConfigured = hasConfiguredEmployeeSocialContributions($payrollRules);
+
 $selectedEmpId = intval($_GET['employee_id'] ?? 0);
 if ($selectedEmpId === 0 && !empty($employees)) {
     $selectedEmpId = $employees[0]['id'];
@@ -45,12 +56,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $ownerCheck = $db->prepare("SELECT type_remuneration FROM employees WHERE id = ? AND user_id = ?");
     $ownerCheck->execute([$empId, (int)$_SESSION['user_id']]);
     $employeeType = $ownerCheck->fetchColumn();
+    $manualCotisations = $_POST['cotisations_sociales'] ?? '0';
+    $manualCotisationsValid = is_scalar($manualCotisations)
+        && is_numeric($manualCotisations)
+        && (float)$manualCotisations >= 0;
 
     if ($empId <= 0 || !$employeeType || $tauxBase <= 0) {
         $error = "Veuillez sélectionner un salarié avec un salaire valide.";
+    } elseif (!$socialRulesConfigured && $employeeType !== 'journalier' && !$manualCotisationsValid) {
+        $error = "Le montant manuel des cotisations doit être un nombre positif ou nul.";
     } else {
         $typeRemun = $employeeType;
-        $cotisations = $typeRemun === 'journalier' ? 0 : floatval($_POST['cotisations_sociales'] ?? 0);
+        $cotisations = $typeRemun === 'journalier'
+            ? 0
+            : ($socialRulesConfigured
+                ? calculateEmployeeSocialContributions($tauxBase, $payrollRules)
+                : (float)$manualCotisations);
         $salaireBaseCalcule = ($typeRemun === 'journalier') ? ($tauxBase * $nbJours) : $tauxBase;
         $salaireBrut = $salaireBaseCalcule + $primes + $indemnites;
         $totalDeductions = $cotisations + $retenuesFiscales + $autresRetenues;
@@ -87,11 +108,9 @@ $baseEmp = $currentEmp ? floatval($currentEmp['salaire_base']) : 0;
 $isJournalier = ($currentEmp && $currentEmp['type_remuneration'] === 'journalier');
 $baseCalcul = $isJournalier ? ($baseEmp * 26) : $baseEmp;
 
-// Cotisation CNSS Gabon = 2.5% plafonné à 1 500 000 FCFA (soit max 37 500 FCFA)
-$cnssEst = round(min($baseCalcul * 0.025, 37500));
-// Cotisation CNAMGS Gabon = 1% du brut
-$cnamgsEst = round($baseCalcul * 0.01);
-$cotisTotalEst = $isJournalier ? 0 : $cnssEst + $cnamgsEst;
+$cotisTotalEst = (!$isJournalier && $socialRulesConfigured)
+    ? calculateEmployeeSocialContributions($baseEmp, $payrollRules)
+    : 0;
 
 // Estimation IRPP / TCS Gabon (~5% à 8%)
 $impotEst = round($baseCalcul * 0.06);
@@ -183,10 +202,19 @@ include __DIR__ . '/includes/header.php';
 
         <div class="form-grid-2">
             <div class="form-group">
-                <label class="form-label" for="pay_cotis">Cotisations Sociales Gabon (CNSS 2.5% + CNAMGS 1%)</label>
-                <input type="number" step="1" id="pay_cotis" name="cotisations_sociales" class="form-control" value="<?= $cotisTotalEst ?>" <?= $isJournalier ? 'readonly' : '' ?>>
+                <label class="form-label" for="pay_cotis">Cotisations sociales salariales (CNSS + CNAMGS)</label>
+                <input type="number" step="1" id="pay_cotis" name="cotisations_sociales" class="form-control" value="<?= $cotisTotalEst ?>" <?= ($isJournalier || $socialRulesConfigured) ? 'readonly' : '' ?>
+                    data-social-rules-configured="<?= $socialRulesConfigured ? '1' : '0' ?>"
+                    data-cnss-rate="<?= htmlspecialchars((string)($payrollRules['cnss_employee_rate'] ?? '0')) ?>"
+                    data-cnss-ceiling="<?= htmlspecialchars((string)($payrollRules['cnss_employee_ceiling'] ?? '')) ?>"
+                    data-cnamgs-rate="<?= htmlspecialchars((string)($payrollRules['cnamgs_employee_rate'] ?? '0')) ?>"
+                    data-cnamgs-ceiling="<?= htmlspecialchars((string)($payrollRules['cnamgs_employee_ceiling'] ?? '')) ?>">
                 <?php if ($isJournalier): ?>
                     <small style="color: var(--text-muted);">Aucune cotisation sociale ne sera déduite pour une rémunération journalière.</small>
+                <?php elseif ($socialRulesConfigured): ?>
+                    <small style="color: var(--text-muted);">Montant calculé selon les paramètres enregistrés dans Configuration.</small>
+                <?php else: ?>
+                    <small style="color: var(--text-muted);">Taux non configurés : montant saisi manuellement. Configurez les taux vérifiés dans Configuration pour activer le calcul automatique.</small>
                 <?php endif; ?>
             </div>
 

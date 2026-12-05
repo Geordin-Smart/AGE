@@ -170,7 +170,7 @@ if ($pdfRender) {
                 <tr>
                     <td>
                         Cotisations Sociales Salariales
-                        <span style="font-size: 0.72rem; color: #64748b; display: block;">CNSS (2,5%) + CNAMGS (1%)</span>
+                        <span style="font-size: 0.72rem; color: #64748b; display: block;">Cotisations sociales salariales (CNSS + CNAMGS)</span>
                     </td>
                     <td style="text-align: right; color: #64748b;">&mdash;</td>
                     <td style="text-align: right; color: #dc2626; font-weight: 600;">

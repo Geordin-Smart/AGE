@@ -96,6 +96,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const primes = parseFloat(payPrimesInput?.value || 0);
     const indemnites = parseFloat(payIndemnitesInput?.value || 0);
+    if (payCotisInput?.dataset.socialRulesConfigured === "1" && !isJournalier) {
+      function contribution(rateKey, ceilingKey) {
+        const rate = parseFloat(payCotisInput.dataset[rateKey] || 0);
+        const ceilingValue = payCotisInput.dataset[ceilingKey];
+        const contributionBase = ceilingValue
+          ? Math.min(base, parseFloat(ceilingValue))
+          : base;
+        return Math.round((contributionBase * rate) / 100);
+      }
+
+      payCotisInput.value =
+        contribution("cnssRate", "cnssCeiling") +
+        contribution("cnamgsRate", "cnamgsCeiling");
+    }
     const cotisations = parseFloat(payCotisInput?.value || 0);
     const retenues = parseFloat(payRetenuesInput?.value || 0);
 
