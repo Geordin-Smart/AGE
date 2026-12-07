@@ -421,20 +421,6 @@ body {
   color: #fecdd3;
 }
 
-.attendance-validation-alert {
-  margin: 12px 28px 0;
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  color: #fde68a;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  border-left: 4px solid #f59e0b;
-  border-radius: var(--radius);
-}
-
 /* Boutons épurés */
 .btn {
   display: inline-flex;
@@ -1094,11 +1080,6 @@ body {
 }
 
 @media (max-width: 480px) {
-  .attendance-validation-alert {
-    margin: 10px 16px 0;
-    align-items: stretch;
-    flex-direction: column;
-  }
   .bottom-nav {
     gap: 4px;
     padding: 6px 8px;
@@ -1112,5 +1093,46 @@ body {
   }
   .bottom-nav-link i {
     font-size: 1.05rem;
+  }
+}
+
+.bottom-nav-alert-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottom-nav-alert-count {
+  position: absolute;
+  top: -9px;
+  right: -11px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--bg-sidebar);
+  border-radius: 999px;
+  color: #ffffff;
+  background: #e11d48;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+.bottom-nav-alert.has-pending .bottom-nav-alert-icon i {
+  animation: notification-bell-shake 1.2s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+
+@keyframes notification-bell-shake {
+  0%, 100% { transform: rotate(0); }
+  10%, 30%, 50%, 70%, 90% { transform: rotate(12deg); }
+  20%, 40%, 60%, 80% { transform: rotate(-12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-alert.has-pending .bottom-nav-alert-icon i {
+    animation: none;
   }
 }

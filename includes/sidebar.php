@@ -105,6 +105,28 @@ if (!$isTeamMember) {
         <i class="fa-solid fa-clipboard-user"></i>
         <span>Pointage Terrain</span>
     </a>
+    <?php if (!$isTeamMember || ($_SESSION['team_role'] ?? '') === 'hr'): ?>
+        <?php
+        $pendingCount = (int)($pendingAttendanceCount ?? 0);
+        $firstPendingDate = $firstPendingAttendanceDate ?? null;
+        $alertUrl = $firstPendingDate
+            ? 'field_attendance.php?date=' . urlencode($firstPendingDate)
+            : 'field_attendance.php';
+        ?>
+        <a href="<?= htmlspecialchars($alertUrl) ?>"
+            class="bottom-nav-link bottom-nav-alert <?= $pendingCount > 0 ? 'has-pending' : '' ?>"
+            aria-label="<?= $pendingCount > 0
+                ? htmlspecialchars($pendingCount . ' pointages en attente de validation')
+                : 'Consulter les pointages' ?>">
+            <span class="bottom-nav-alert-icon">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                <?php if ($pendingCount > 0): ?>
+                    <span class="bottom-nav-alert-count"><?= $pendingCount > 99 ? '99+' : $pendingCount ?></span>
+                <?php endif; ?>
+            </span>
+            <span>À valider</span>
+        </a>
+    <?php endif; ?>
     <?php if (!$isTeamMember): ?>
         <a href="team_members.php" class="bottom-nav-link <?= ($currentPage === 'team_members.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-user-gear"></i>

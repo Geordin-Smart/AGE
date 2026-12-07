@@ -20,7 +20,6 @@ if ($canViewAttendanceAlerts) {
     $pendingAttendanceCount = (int)($pendingAttendance['pending_count'] ?? 0);
     $firstPendingAttendanceDate = $pendingAttendance['first_pending_date'] ?? null;
 }
-$currentScript = basename($_SERVER['SCRIPT_FILENAME'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -67,17 +66,5 @@ $currentScript = basename($_SERVER['SCRIPT_FILENAME'] ?? '');
                 <?php endif; ?>
             </div>
         </header>
-
-        <?php if ($currentScript !== 'dashboard.php' && $pendingAttendanceCount > 0 && $firstPendingAttendanceDate): ?>
-            <div class="attendance-validation-alert" role="status" aria-live="polite">
-                <div>
-                    <strong><?= $pendingAttendanceCount ?> pointage<?= $pendingAttendanceCount > 1 ? 's' : '' ?></strong>
-                    en attente de votre validation RH.
-                </div>
-                <a href="field_attendance.php?date=<?= urlencode($firstPendingAttendanceDate) ?>" class="btn btn-primary btn-sm">
-                    <i class="fa-solid fa-clipboard-check"></i> Valider les pointages
-                </a>
-            </div>
-        <?php endif; ?>
 
         <main class="content-body">

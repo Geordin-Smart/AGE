@@ -14,23 +14,10 @@ if ($isHrTeamMember) {
         <h2 style="font-size:1.25rem; font-weight:700; color:#ffffff;">Tableau de bord RH</h2>
         <p style="font-size:0.82rem; color:var(--text-muted);">Suivi des pointages journaliers et des validations nécessaires à la paie.</p>
     </div>
-    <?php if ($pendingAttendanceCount > 0 && $firstPendingAttendanceDate): ?>
-        <div class="attendance-validation-alert" role="status">
-            <div>
-                <strong><?= $pendingAttendanceCount ?> pointage<?= $pendingAttendanceCount > 1 ? 's' : '' ?></strong>
-                en attente de votre validation RH.
-                <div style="font-size:0.8rem; margin-top:4px;">Validez les pointages pour permettre leur prise en compte dans les bulletins des journaliers.</div>
-            </div>
-            <a href="field_attendance.php?date=<?= urlencode($firstPendingAttendanceDate) ?>" class="btn btn-primary btn-sm">
-                <i class="fa-solid fa-clipboard-check"></i> Valider les pointages
-            </a>
-        </div>
-    <?php else: ?>
-        <div class="card-glass">
-            <h3 class="card-title">Aucun pointage en attente</h3>
-            <p style="color:var(--text-muted); margin-top:8px;">Les pointages journaliers sont à jour.</p>
-        </div>
-    <?php endif; ?>
+    <div class="card-glass">
+        <h3 class="card-title">Validation des pointages journaliers</h3>
+        <p style="color:var(--text-muted); margin-top:8px;">La cloche animée dans la barre en bas signale les pointages à valider.</p>
+    </div>
     <?php
     include __DIR__ . '/includes/footer.php';
     exit;
@@ -84,18 +71,6 @@ include __DIR__ . '/includes/header.php';
         </a>
     </div>
 </div>
-
-<?php if ($pendingAttendanceCount > 0 && $firstPendingAttendanceDate): ?>
-    <div class="attendance-validation-alert" role="status">
-        <div>
-            <strong><?= $pendingAttendanceCount ?> pointage<?= $pendingAttendanceCount > 1 ? 's' : '' ?></strong>
-            en attente de validation RH.
-        </div>
-        <a href="field_attendance.php?date=<?= urlencode($firstPendingAttendanceDate) ?>" class="btn btn-primary btn-sm">
-            <i class="fa-solid fa-clipboard-check"></i> Voir les pointages
-        </a>
-    </div>
-<?php endif; ?>
 
 <!-- 4 Métriques Clés (Propres et Épurées) -->
 <div class="metrics-grid">
