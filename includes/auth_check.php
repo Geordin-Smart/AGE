@@ -30,6 +30,7 @@ if (isset($_SESSION['team_member_id'])) {
     $allowedPages = ['field_attendance.php'];
     if ($teamMember['role'] === 'hr') {
         $allowedPages = array_merge($allowedPages, [
+            'dashboard.php',
             'payslips.php',
             'generate_payslip.php',
             'view_payslip.php',

@@ -4,7 +4,10 @@ session_start();
 require_once __DIR__ . '/config/database.php';
 
 if (isset($_SESSION['user_id'])) {
-    header("Location: " . (isset($_SESSION['team_member_id']) ? 'field_attendance.php' : 'dashboard.php'));
+    $homePage = isset($_SESSION['team_member_id']) && ($_SESSION['team_role'] ?? '') !== 'hr'
+        ? 'field_attendance.php'
+        : 'dashboard.php';
+    header("Location: " . $homePage);
     exit;
 }
 
@@ -58,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                     $_SESSION['team_member_id'] = $teamMember['id'];
                     $_SESSION['team_member_name'] = $teamMember['name'];
                     $_SESSION['team_role'] = $teamMember['role'];
-                    header("Location: field_attendance.php");
+                    header("Location: " . ($teamMember['role'] === 'hr' ? 'dashboard.php' : 'field_attendance.php'));
                     exit;
                 }
 

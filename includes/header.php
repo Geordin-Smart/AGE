@@ -6,8 +6,10 @@ $expiringContracts = isset($_SESSION['team_member_id']) ? [] : getExpiringContra
 $countExpiring = count($expiringContracts);
 $pendingAttendanceCount = 0;
 $firstPendingAttendanceDate = null;
+$canViewAttendanceAlerts = !isset($_SESSION['team_member_id'])
+    || ($_SESSION['team_role'] ?? '') === 'hr';
 
-if (isset($_SESSION['team_member_id']) && ($_SESSION['team_role'] ?? '') === 'hr') {
+if ($canViewAttendanceAlerts) {
     $stmtPendingAttendance = getDB()->prepare("SELECT COUNT(*) AS pending_count, MIN(ar.attendance_date) AS first_pending_date
         FROM attendance_records ar
         JOIN employees e ON e.id = ar.employee_id
@@ -18,6 +20,7 @@ if (isset($_SESSION['team_member_id']) && ($_SESSION['team_role'] ?? '') === 'hr
     $pendingAttendanceCount = (int)($pendingAttendance['pending_count'] ?? 0);
     $firstPendingAttendanceDate = $pendingAttendance['first_pending_date'] ?? null;
 }
+$currentScript = basename($_SERVER['SCRIPT_FILENAME'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -65,7 +68,7 @@ if (isset($_SESSION['team_member_id']) && ($_SESSION['team_role'] ?? '') === 'hr
             </div>
         </header>
 
-        <?php if ($pendingAttendanceCount > 0 && $firstPendingAttendanceDate): ?>
+        <?php if ($currentScript !== 'dashboard.php' && $pendingAttendanceCount > 0 && $firstPendingAttendanceDate): ?>
             <div class="attendance-validation-alert" role="status" aria-live="polite">
                 <div>
                     <strong><?= $pendingAttendanceCount ?> pointage<?= $pendingAttendanceCount > 1 ? 's' : '' ?></strong>

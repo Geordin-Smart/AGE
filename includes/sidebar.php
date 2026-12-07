@@ -6,7 +6,9 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 $company = getCompanyConfig();
 
 $isTeamMember = isset($_SESSION['team_member_id']);
-$homePage = $isTeamMember ? 'field_attendance.php' : 'dashboard.php';
+$homePage = $isTeamMember && ($_SESSION['team_role'] ?? '') !== 'hr'
+    ? 'field_attendance.php'
+    : 'dashboard.php';
 $expiringContracts = $isTeamMember ? [] : getExpiringContracts(30);
 $countExpiring = count($expiringContracts);
 
@@ -33,6 +35,10 @@ if (!$isTeamMember) {
     <div class="sidebar-nav">
         <?php if ($isTeamMember): ?>
             <?php if (($_SESSION['team_role'] ?? '') === 'hr'): ?>
+                <a href="dashboard.php" class="nav-link <?= ($currentPage === 'dashboard.php') ? 'active' : '' ?>">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Tableau de bord</span>
+                </a>
                 <a href="payslips.php" class="nav-link <?= (in_array($currentPage, ['payslips.php', 'view_payslip.php'])) ? 'active' : '' ?>">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
                     <span>Fiches de Paie</span>
