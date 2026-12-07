@@ -4,6 +4,20 @@ require_once __DIR__ . '/../config/database.php';
 $company = getCompanyConfig();
 $expiringContracts = isset($_SESSION['team_member_id']) ? [] : getExpiringContracts(30);
 $countExpiring = count($expiringContracts);
+$pendingAttendanceCount = 0;
+$firstPendingAttendanceDate = null;
+
+if (isset($_SESSION['team_member_id']) && ($_SESSION['team_role'] ?? '') === 'hr') {
+    $stmtPendingAttendance = getDB()->prepare("SELECT COUNT(*) AS pending_count, MIN(ar.attendance_date) AS first_pending_date
+        FROM attendance_records ar
+        JOIN employees e ON e.id = ar.employee_id
+        WHERE ar.user_id = ? AND e.user_id = ? AND e.type_remuneration = 'journalier'
+            AND ar.validation_status = 'pending' AND ar.used_in_payslip_id IS NULL");
+    $stmtPendingAttendance->execute([(int)$_SESSION['user_id'], (int)$_SESSION['user_id']]);
+    $pendingAttendance = $stmtPendingAttendance->fetch();
+    $pendingAttendanceCount = (int)($pendingAttendance['pending_count'] ?? 0);
+    $firstPendingAttendanceDate = $pendingAttendance['first_pending_date'] ?? null;
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -50,5 +64,17 @@ $countExpiring = count($expiringContracts);
                 <?php endif; ?>
             </div>
         </header>
+
+        <?php if ($pendingAttendanceCount > 0 && $firstPendingAttendanceDate): ?>
+            <div class="attendance-validation-alert" role="status" aria-live="polite">
+                <div>
+                    <strong><?= $pendingAttendanceCount ?> pointage<?= $pendingAttendanceCount > 1 ? 's' : '' ?></strong>
+                    en attente de votre validation RH.
+                </div>
+                <a href="field_attendance.php?date=<?= urlencode($firstPendingAttendanceDate) ?>" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-clipboard-check"></i> Valider les pointages
+                </a>
+            </div>
+        <?php endif; ?>
 
         <main class="content-body">

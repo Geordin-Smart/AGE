@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
                 } else {
                     $db->commit();
                     $success = $changedCount > 0
-                        ? $changedCount . ' pointage(s) enregistré(s). Les modifications d’un pointage validé le remettent en attente de validation RH.'
+                        ? $changedCount . ' pointage(s) enregistré(s), en attente de validation RH. Une alerte apparaîtra dans l’application.'
                         : 'Aucune modification à enregistrer.';
                 }
             } catch (Throwable $exception) {

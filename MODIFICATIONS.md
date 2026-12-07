@@ -159,6 +159,7 @@ Fichiers principaux : `config/database.php`, `install.sql`, `settings.php` et `g
 - Un employe ayant un historique de pointage ne peut pas etre supprime depuis l'interface.
 - La liste de pointage ne presente que les salaries journaliers; la validation d'une journee ne requiert que ces salaries.
 - Les liens Pointage Terrain et Comptes d'equipe sont places dans une barre de navigation fixe en bas; le lien Comptes d'equipe reste reserve au compte entreprise.
+- Les pointages en attente declenchent une alerte persistante dans l'espace RH, avec un lien direct vers la journee a valider.
 
 Fichiers principaux : `team_members.php`, `field_attendance.php`, `generate_payslip.php`, `dashboard.php`, `payslips.php`, `includes/auth_check.php`, `includes/sidebar.php`, `includes/header.php`, `assets/css/style.css`, `index.php`, `config/database.php` et `install.sql`.
 
