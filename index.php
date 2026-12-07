@@ -131,20 +131,59 @@ if (isset($_GET['logout'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion & Inscription &mdash; AGE Gabon</title>
+    <meta name="description" content="AGE Gabon vous aide à gérer le personnel, les contrats, les pointages terrain et les bulletins de paie depuis une plateforme unique.">
+    <title>AGE Gabon — Gestion du personnel et de la paie</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="auth-layout">
+<body class="public-landing">
+    <header class="landing-nav">
+        <a class="landing-brand" href="index.php" aria-label="AGE Gabon, accueil">
+            <span class="landing-brand-mark">AGE</span>
+            <span class="landing-brand-copy">
+                <strong>AGE <span>Gabon</span></strong>
+                <small>Gestion des équipes et de la paie</small>
+            </span>
+        </a>
+        <nav class="landing-nav-links" aria-label="Navigation principale">
+            <a href="#services">Services</a>
+            <a href="#fonctionnement">Pointage terrain</a>
+        </nav>
+        <a class="landing-nav-cta" href="#connexion">
+            Espace client <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </header>
 
-    <div class="auth-card">
+    <main class="landing-main">
+        <section class="landing-hero" aria-labelledby="landing-title">
+            <div class="landing-intro">
+                <p class="landing-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Une gestion RH pensée pour le Gabon</p>
+                <h1 id="landing-title">Vos équipes et votre paie, <span>enfin réunies au même endroit.</span></h1>
+                <p class="landing-lead">AGE vous aide à organiser les dossiers du personnel, suivre les présences sur chantier et préparer vos bulletins de paie depuis un espace unique.</p>
+                <div class="landing-actions">
+                    <a class="landing-primary-action" href="#connexion">
+                        Se connecter <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <a class="landing-secondary-action" href="#connexion" onclick="switchAuthTab('register')">
+                        Créer un compte entreprise
+                    </a>
+                </div>
+                <div class="landing-highlights" aria-label="Principaux services">
+                    <span><i class="fa-solid fa-users" aria-hidden="true"></i> Personnel</span>
+                    <span><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Paie</span>
+                    <span><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Pointage terrain</span>
+                </div>
+            </div>
+
+            <aside class="landing-login" id="connexion" aria-label="Connexion ou inscription">
+                <div class="auth-card">
         <div class="auth-header">
             <div class="auth-logo">AGE</div>
-            <h1 style="font-size: 1.25rem; font-weight: 800; color: #ffffff;">AGE &bull; Gabon</h1>
-            <p style="font-size: 0.8rem; color: var(--text-muted);">Application de Gestion des Employés, Contrats & Paie</p>
+            <h2 style="font-size: 1.25rem; font-weight: 800; color: #ffffff;">Bienvenue dans votre espace</h2>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Connectez-vous ou créez le compte de votre entreprise.</p>
         </div>
 
         <div class="auth-tabs">
@@ -251,7 +290,69 @@ if (isset($_GET['logout'])) {
                 <i class="fa-solid fa-check"></i> Créer le Compte Entreprise
             </button>
         </form>
-    </div>
+                </div>
+                <p class="landing-login-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Vos informations restent accessibles depuis votre espace sécurisé.</p>
+            </aside>
+        </section>
+
+        <section class="landing-services" id="services" aria-labelledby="services-title">
+            <div class="landing-section-heading">
+                <p class="landing-kicker">Une plateforme, plusieurs leviers</p>
+                <h2 id="services-title">Les outils essentiels pour gérer votre activité</h2>
+                <p>Centralisez les tâches RH courantes et gardez une meilleure visibilité sur votre équipe.</p>
+            </div>
+            <div class="landing-service-grid">
+                <article class="landing-service-card">
+                    <span class="landing-service-icon"><i class="fa-solid fa-address-card" aria-hidden="true"></i></span>
+                    <h3>Dossiers du personnel</h3>
+                    <p>Retrouvez les informations de vos employés et suivez leurs contrats au même endroit.</p>
+                </article>
+                <article class="landing-service-card">
+                    <span class="landing-service-icon"><i class="fa-solid fa-money-check-dollar" aria-hidden="true"></i></span>
+                    <h3>Paie et bulletins</h3>
+                    <p>Préparez les bulletins des salariés mensuels et journaliers, puis imprimez-les depuis l'application.</p>
+                </article>
+                <article class="landing-service-card">
+                    <span class="landing-service-icon"><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i></span>
+                    <h3>Pointage terrain</h3>
+                    <p>Enregistrez les présences des journaliers sur chantier depuis un téléphone ou un ordinateur.</p>
+                </article>
+                <article class="landing-service-card">
+                    <span class="landing-service-icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
+                    <h3>Validation RH</h3>
+                    <p>Le service RH vérifie les pointages avant leur prise en compte dans les bulletins journaliers.</p>
+                </article>
+                <article class="landing-service-card">
+                    <span class="landing-service-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+                    <h3>Tableau de bord</h3>
+                    <p>Consultez les principaux indicateurs de votre entreprise et suivez l'activité de paie.</p>
+                </article>
+                <article class="landing-service-card">
+                    <span class="landing-service-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+                    <h3>Acces par equipe</h3>
+                    <p>Donnez à vos collaborateurs un accès adapté à leur rôle, notamment pour le terrain ou les RH.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="landing-workflow" id="fonctionnement" aria-labelledby="workflow-title">
+            <div class="landing-workflow-copy">
+                <p class="landing-kicker">Du chantier au bulletin</p>
+                <h2 id="workflow-title">Les jours pointés suivent un parcours clair jusqu'à la paie.</h2>
+                <p>Le responsable terrain saisit les présences. Le service RH les contrôle et les valide avant qu'elles alimentent le bulletin du journalier.</p>
+            </div>
+            <ol class="landing-steps">
+                <li><span>01</span><div><strong>Le terrain enregistre</strong><p>Les présences quotidiennes sont saisies pour les ouvriers journaliers.</p></div></li>
+                <li><span>02</span><div><strong>Les RH valident</strong><p>Le cumul reste en attente de vérification par le service RH.</p></div></li>
+                <li><span>03</span><div><strong>La paie reprend le cumul</strong><p>Les jours validés sont pris en compte lors de l'établissement du bulletin.</p></div></li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <a class="landing-footer-brand" href="index.php">AGE <span>Gabon</span></a>
+        <span>Gestion du personnel, des pointages et de la paie.</span>
+    </footer>
 
     <script src="assets/js/main.js"></script>
 </body>

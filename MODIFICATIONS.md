@@ -205,3 +205,12 @@ Fichiers concernes : `contracts.php`, `payslips.php`, `view_contract.php`, `view
 - Les requetes sans jeton valide sont refusees avec une reponse HTTP 403.
 
 Fichiers concernes : `includes/auth_check.php`, `employees.php` et `contracts_trash.php`.
+
+## Page d'accueil et presentation des services
+
+- La page de connexion presente maintenant AGE comme une page d'accueil publique avec acces a la connexion et a l'inscription.
+- Les services mis en avant couvrent le personnel, les contrats, la paie, le pointage terrain, le tableau de bord et les acces d'equipe.
+- Le parcours de validation RH des pointages journaliers est explique sur la page.
+- La mise en page s'adapte aux ecrans mobiles et conserve les formulaires de connexion et d'inscription existants.
+
+Fichiers concernes : `index.php` et `assets/css/style.css`.
