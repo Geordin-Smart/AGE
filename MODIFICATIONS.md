@@ -145,6 +145,19 @@ Fichier concerne : `generate_payslip.php`.
 
 Fichiers principaux : `config/database.php`, `install.sql`, `settings.php` et `generate_payslip.php`.
 
+## Module Pointage Terrain
+
+- Ajout de comptes d'equipe distincts avec roles Responsable terrain et RH; le responsable saisit, le RH valide et peut emettre les bulletins.
+- Saisie journaliere par salarie avec les choix present (1 jour) et absent (0 jour), sans demi-journee.
+- Validation RH exigeant un pointage pour chaque salarie actif deja embauche a la date selectionnee.
+- Chaque saisie, modification, validation et liaison a un bulletin est tracee avec l'auteur et les valeurs precedentes/nouvelles.
+- Les modifications apres validation remettent le pointage en attente; les pointages lies a un bulletin sont verrouilles.
+- Le bulletin des journaliers reprend les presences validees et non payees du mois selectionne; toute la periode est verrouillee au moment de l'emission pour empecher un double paiement.
+- Les comptes d'equipe n'accedent qu'au pointage; le role RH peut aussi consulter et emettre les bulletins. Le compte entreprise gere les comptes d'equipe.
+- Un employe ayant un historique de pointage ne peut pas etre supprime depuis l'interface.
+
+Fichiers principaux : `team_members.php`, `field_attendance.php`, `generate_payslip.php`, `includes/auth_check.php`, `includes/sidebar.php`, `index.php`, `config/database.php` et `install.sql`.
+
 ## Format A4 des documents telecharges
 
 - Les contrats et bulletins PDF telecharges utilisent le meme format A4 portrait et les memes marges de 25 mm que l'impression directe.

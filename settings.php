@@ -105,7 +105,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         if (empty($login_email)) {
             $error = "L'adresse email ne peut être vide.";
-        } elseif (!empty($new_password)) {
+        } else {
+            $teamEmailCheck = $db->prepare("SELECT id FROM team_members WHERE email = ? LIMIT 1");
+            $teamEmailCheck->execute([$login_email]);
+            if ($teamEmailCheck->fetch()) {
+                $error = "Cette adresse email est utilisée par un compte d’équipe.";
+            }
+        }
+
+        if ($error === '' && !empty($new_password)) {
             if ($new_password !== $confirm_password) {
                 $error = "Les mots de passe ne correspondent pas.";
             } elseif (strlen($new_password) < 6) {
@@ -117,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $_SESSION['user_email'] = $login_email;
                 $success = "Identifiants mis à jour avec succès.";
             }
-        } else {
+        } elseif ($error === '') {
             $stmt = $db->prepare("UPDATE users SET email = ? WHERE id = ?");
             $stmt->execute([$login_email, $userId]);
             $_SESSION['user_email'] = $login_email;

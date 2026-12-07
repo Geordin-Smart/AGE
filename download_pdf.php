@@ -8,6 +8,10 @@ use Dompdf\Options;
 
 $type = $_GET['type'] ?? '';
 $id = (int)($_GET['id'] ?? 0);
+if (isset($_SESSION['team_member_id']) && $type !== 'payslip') {
+    http_response_code(403);
+    exit('Document non autorisé.');
+}
 $orientation = 'portrait';
 $css = file_get_contents(__DIR__ . '/assets/css/style.css');
 $css = preg_replace('/^\s*@import[^;]+;\s*/mi', '', $css);

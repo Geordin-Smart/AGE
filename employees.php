@@ -89,8 +89,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
         exit('Employé invalide.');
     }
 
-    $db->prepare("DELETE FROM employees WHERE id = ? AND user_id = ?")->execute([$delId, (int)$_SESSION['user_id']]);
-    $success = "Employé supprimé avec succès.";
+    $attendanceCheck = $db->prepare("SELECT COUNT(*) FROM attendance_records WHERE employee_id = ? AND user_id = ?");
+    $attendanceCheck->execute([$delId, (int)$_SESSION['user_id']]);
+    if ((int)$attendanceCheck->fetchColumn() > 0) {
+        $error = "Cet employé possède un historique de pointage et ne peut pas être supprimé.";
+    } else {
+        $deleteStmt = $db->prepare("DELETE FROM employees WHERE id = ? AND user_id = ?");
+        $deleteStmt->execute([$delId, (int)$_SESSION['user_id']]);
+        $success = $deleteStmt->rowCount() > 0
+            ? "Employé supprimé avec succès."
+            : "Employé introuvable.";
+    }
 }
 
 // Liste

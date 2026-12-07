@@ -5,19 +5,23 @@ require_once __DIR__ . '/../config/database.php';
 $currentPage = basename($_SERVER['PHP_SELF']);
 $company = getCompanyConfig();
 
-$expiringContracts = getExpiringContracts(30);
+$isTeamMember = isset($_SESSION['team_member_id']);
+$homePage = $isTeamMember ? 'field_attendance.php' : 'dashboard.php';
+$expiringContracts = $isTeamMember ? [] : getExpiringContracts(30);
 $countExpiring = count($expiringContracts);
 
-$db = getDB();
-purgeExpiredTrashContracts();
-$stmtTrash = $db->prepare("SELECT COUNT(*) FROM contracts c JOIN employees e ON e.id = c.employee_id WHERE c.status = 'corbeille' AND e.user_id = ?");
-$stmtTrash->execute([(int)$_SESSION['user_id']]);
-$countTrash = $stmtTrash->fetchColumn();
+if (!$isTeamMember) {
+    $db = getDB();
+    purgeExpiredTrashContracts();
+    $stmtTrash = $db->prepare("SELECT COUNT(*) FROM contracts c JOIN employees e ON e.id = c.employee_id WHERE c.status = 'corbeille' AND e.user_id = ?");
+    $stmtTrash->execute([(int)$_SESSION['user_id']]);
+    $countTrash = $stmtTrash->fetchColumn();
+}
 ?>
 
 <aside class="sidebar" id="sidebar">
     <!-- Logo AGE Latéral -->
-    <a href="dashboard.php" class="sidebar-brand">
+    <a href="<?= $homePage ?>" class="sidebar-brand">
         <div class="logo-badge">AGE</div>
         <div class="brand-text">
             <span class="brand-title">AGE</span>
@@ -27,6 +31,22 @@ $countTrash = $stmtTrash->fetchColumn();
 
     <!-- Boutons Latéraux Simplifiés -->
     <div class="sidebar-nav">
+        <?php if ($isTeamMember): ?>
+            <a href="field_attendance.php" class="nav-link <?= ($currentPage === 'field_attendance.php') ? 'active' : '' ?>">
+                <i class="fa-solid fa-clipboard-user"></i>
+                <span>Pointage Terrain</span>
+            </a>
+            <?php if (($_SESSION['team_role'] ?? '') === 'hr'): ?>
+                <a href="payslips.php" class="nav-link <?= (in_array($currentPage, ['payslips.php', 'view_payslip.php'])) ? 'active' : '' ?>">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Fiches de Paie</span>
+                </a>
+                <a href="generate_payslip.php" class="nav-link <?= ($currentPage === 'generate_payslip.php') ? 'active' : '' ?>">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                    <span>Émettre un Bulletin</span>
+                </a>
+            <?php endif; ?>
+        <?php else: ?>
         <a href="dashboard.php" class="nav-link <?= ($currentPage == 'dashboard.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-chart-pie"></i>
             <span>Tableau de bord</span>
@@ -35,6 +55,16 @@ $countTrash = $stmtTrash->fetchColumn();
         <a href="employees.php" class="nav-link <?= ($currentPage == 'employees.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-users"></i>
             <span>Employés</span>
+        </a>
+
+        <a href="field_attendance.php" class="nav-link <?= ($currentPage === 'field_attendance.php') ? 'active' : '' ?>">
+            <i class="fa-solid fa-clipboard-user"></i>
+            <span>Pointage Terrain</span>
+        </a>
+
+        <a href="team_members.php" class="nav-link <?= ($currentPage === 'team_members.php') ? 'active' : '' ?>">
+            <i class="fa-solid fa-user-gear"></i>
+            <span>Comptes d’équipe</span>
         </a>
 
         <a href="contracts.php" class="nav-link <?= (in_array($currentPage, ['contracts.php', 'view_contract.php', 'edit_contract.php'])) ? 'active' : '' ?>">
@@ -62,6 +92,7 @@ $countTrash = $stmtTrash->fetchColumn();
             <i class="fa-solid fa-gear"></i>
             <span>Configuration</span>
         </a>
+        <?php endif; ?>
 
         <a href="logout.php" class="nav-link" style="color: #fca5a5; margin-top: auto;">
             <i class="fa-solid fa-arrow-right-from-bracket" style="color: #f87171;"></i>
@@ -71,7 +102,7 @@ $countTrash = $stmtTrash->fetchColumn();
 
     <div class="sidebar-footer">
         <div style="font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            <?= htmlspecialchars($company['company_name'] ?? '') ?>
+            <?= htmlspecialchars($isTeamMember ? ($_SESSION['team_member_name'] ?? '') : ($company['company_name'] ?? '')) ?>
         </div>
         <div style="color: var(--text-muted); font-size: 0.7rem;"><?= htmlspecialchars($company['address'] ?? '') ?></div>
     </div>

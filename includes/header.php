@@ -2,7 +2,7 @@
 // includes/header.php - Topbar & Head Simplifié (AGE Gabon)
 require_once __DIR__ . '/../config/database.php';
 $company = getCompanyConfig();
-$expiringContracts = getExpiringContracts(30);
+$expiringContracts = isset($_SESSION['team_member_id']) ? [] : getExpiringContracts(30);
 $countExpiring = count($expiringContracts);
 ?>
 <!DOCTYPE html>
@@ -40,12 +40,14 @@ $countExpiring = count($expiringContracts);
                     <span><?= htmlspecialchars($company['company_name'] ?? '') ?></span>
                 </div>
 
-                <a href="contracts.php?filter=expiring" class="notification-bell" title="Alertes échéances (30j)">
-                    <i class="fa-solid fa-bell"></i>
-                    <?php if ($countExpiring > 0): ?>
-                        <span class="bell-badge"><?= $countExpiring ?></span>
-                    <?php endif; ?>
-                </a>
+                <?php if (!isset($_SESSION['team_member_id'])): ?>
+                    <a href="contracts.php?filter=expiring" class="notification-bell" title="Alertes échéances (30j)">
+                        <i class="fa-solid fa-bell"></i>
+                        <?php if ($countExpiring > 0): ?>
+                            <span class="bell-badge"><?= $countExpiring ?></span>
+                        <?php endif; ?>
+                    </a>
+                <?php endif; ?>
             </div>
         </header>
 

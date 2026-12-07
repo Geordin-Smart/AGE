@@ -4,7 +4,7 @@ session_start();
 require_once __DIR__ . '/config/database.php';
 
 if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
+    header("Location: " . (isset($_SESSION['team_member_id']) ? 'field_attendance.php' : 'dashboard.php'));
     exit;
 }
 
@@ -35,10 +35,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 if ($user && password_verify($password, $user['password'])) {
                     clearLoginAttempts($db, $clientIp);
                     session_regenerate_id(true);
+                    unset($_SESSION['team_member_id'], $_SESSION['team_member_name'], $_SESSION['team_role']);
                     $_SESSION['user_id'] = $user['id'];
                     $_SESSION['user_email'] = $user['email'];
                     $_SESSION['company_name'] = $user['company_name'];
                     header("Location: dashboard.php");
+                    exit;
+                }
+
+                $stmt = $db->prepare("SELECT tm.*, u.company_name FROM team_members tm
+                    JOIN users u ON u.id = tm.user_id
+                    WHERE tm.email = ? AND tm.is_active = 1 LIMIT 1");
+                $stmt->execute([$email]);
+                $teamMember = $stmt->fetch();
+
+                if ($teamMember && password_verify($password, $teamMember['password'])) {
+                    clearLoginAttempts($db, $clientIp);
+                    session_regenerate_id(true);
+                    $_SESSION['user_id'] = $teamMember['user_id'];
+                    $_SESSION['user_email'] = $teamMember['email'];
+                    $_SESSION['company_name'] = $teamMember['company_name'];
+                    $_SESSION['team_member_id'] = $teamMember['id'];
+                    $_SESSION['team_member_name'] = $teamMember['name'];
+                    $_SESSION['team_role'] = $teamMember['role'];
+                    header("Location: field_attendance.php");
                     exit;
                 }
 
@@ -74,7 +94,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         } else {
             $stmt = $db->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
             $stmt->execute([$email]);
-            if ($stmt->fetch()) {
+            $teamEmailCheck = $db->prepare("SELECT id FROM team_members WHERE email = ? LIMIT 1");
+            $teamEmailCheck->execute([$email]);
+            if ($stmt->fetch() || $teamEmailCheck->fetch()) {
                 $error = "Cette adresse email est déjà enregistrée.";
             } else {
                 $hashed = password_hash($password, PASSWORD_DEFAULT);
