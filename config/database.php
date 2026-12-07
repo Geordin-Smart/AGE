@@ -369,23 +369,32 @@ function getExpiringContracts($days = 30) {
     return $stmt->fetchAll();
 }
 
-// Calcul de la masse salariale mensuelle totale estimée en FCFA
+// Les journaliers ne sont comptabilises qu'apres emission de leur bulletin du mois courant.
 function getTotalPayrollEstimate() {
     $db = getDB();
-    $sql = "SELECT type_remuneration, salaire_base FROM employees WHERE statut = 'actif' AND user_id = ?";
+    $periodYear = (int)date('Y');
+    $periodMonth = (int)date('n');
+    $sql = "SELECT COALESCE(SUM(
+                CASE
+                    WHEN e.type_remuneration = 'journalier'
+                        THEN COALESCE(p.taux_journalier_ou_base * p.nb_jours_travailles, 0)
+                    ELSE e.salaire_base
+                END
+            ), 0)
+            FROM employees e
+            LEFT JOIN payslips p ON p.id = (
+                SELECT MAX(issued.id)
+                FROM payslips issued
+                WHERE issued.employee_id = e.id
+                    AND issued.type_remuneration = 'journalier'
+                    AND issued.period_year = ?
+                    AND issued.period_month = ?
+            )
+            WHERE e.statut = 'actif' AND e.user_id = ?";
     $stmt = $db->prepare($sql);
-    $stmt->execute([(int)($_SESSION['user_id'] ?? 0)]);
-    $employees = $stmt->fetchAll();
-    
-    $total = 0;
-    foreach ($employees as $emp) {
-        if ($emp['type_remuneration'] === 'journalier') {
-            $total += ($emp['salaire_base'] * 26); // Base 26 jours ouvrables au Gabon
-        } else {
-            $total += $emp['salaire_base'];
-        }
-    }
-    return $total;
+    $stmt->execute([$periodYear, $periodMonth, (int)($_SESSION['user_id'] ?? 0)]);
+
+    return (float)$stmt->fetchColumn();
 }
 
 // Convertisseur nombres en lettres français

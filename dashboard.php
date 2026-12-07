@@ -67,7 +67,7 @@ include __DIR__ . '/includes/header.php';
         <div class="metric-value" style="color: #fda4af;">
             <?= formatCurrency($totalPayroll, 'FCFA') ?>
         </div>
-        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Base mensuelle et journalière</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Journaliers comptés après émission du bulletin du mois</div>
     </div>
 
     <div class="metric-card">

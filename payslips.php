@@ -30,7 +30,7 @@ include __DIR__ . '/includes/header.php';
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
     <div>
         <h2 style="font-size: 1.25rem; font-weight: 700; color: #ffffff;">Bulletins de Salaire</h2>
-        <p style="font-size: 0.82rem; color: var(--text-muted);">Gestion des fiches de paie conformes aux cotisations CNSS & CNAMGS</p>
+        <p style="font-size: 0.82rem; color: var(--text-muted);">Seuls les salariés ayant déjà un bulletin émis apparaissent dans ce registre.</p>
     </div>
     <a href="generate_payslip.php" class="btn btn-primary btn-sm">
         <i class="fa-solid fa-file-circle-plus"></i> Nouveau Bulletin
