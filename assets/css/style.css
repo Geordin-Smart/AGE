@@ -189,6 +189,54 @@ body {
   color: var(--text-muted);
 }
 
+.bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-width);
+  z-index: 120;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: rgba(19, 10, 20, 0.96);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.bottom-nav-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  max-width: 240px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-sub);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.bottom-nav-link i {
+  color: var(--text-muted);
+}
+
+.bottom-nav-link:hover,
+.bottom-nav-link.active {
+  color: #ffffff;
+  background: rgba(159, 18, 57, 0.45);
+  border-color: rgba(225, 29, 72, 0.35);
+}
+
+.bottom-nav-link:hover i,
+.bottom-nav-link.active i {
+  color: var(--primary-glow);
+}
+
 /* ==========================================================================
    ZONE PRINCIPALE & HEADER ÉPURÉ
    ========================================================================== */
@@ -199,6 +247,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   width: calc(100% - var(--sidebar-width));
+  padding-bottom: 76px;
 }
 
 .topbar {
@@ -832,6 +881,7 @@ body {
   }
   .sidebar,
   .topbar,
+  .bottom-nav,
   .doc-action-bar,
   .main-wrapper > footer {
     display: none !important;
@@ -839,6 +889,7 @@ body {
   .main-wrapper {
     margin-left: 0 !important;
     width: 100% !important;
+    padding-bottom: 0 !important;
   }
   .content-body {
     padding: 0 !important;
@@ -1013,11 +1064,34 @@ body {
     margin-left: 0;
     width: 100%;
   }
+  .bottom-nav {
+    left: 0;
+  }
+  .bottom-nav-link {
+    min-width: 0;
+  }
   .menu-toggle {
     display: block;
   }
   .form-grid-3,
   .form-grid-2 {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .bottom-nav {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  .bottom-nav-link {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    line-height: 1.1;
+  }
+  .bottom-nav-link i {
+    font-size: 1.05rem;
   }
 }

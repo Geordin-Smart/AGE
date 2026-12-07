@@ -32,10 +32,6 @@ if (!$isTeamMember) {
     <!-- Boutons Latéraux Simplifiés -->
     <div class="sidebar-nav">
         <?php if ($isTeamMember): ?>
-            <a href="field_attendance.php" class="nav-link <?= ($currentPage === 'field_attendance.php') ? 'active' : '' ?>">
-                <i class="fa-solid fa-clipboard-user"></i>
-                <span>Pointage Terrain</span>
-            </a>
             <?php if (($_SESSION['team_role'] ?? '') === 'hr'): ?>
                 <a href="payslips.php" class="nav-link <?= (in_array($currentPage, ['payslips.php', 'view_payslip.php'])) ? 'active' : '' ?>">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
@@ -55,16 +51,6 @@ if (!$isTeamMember) {
         <a href="employees.php" class="nav-link <?= ($currentPage == 'employees.php') ? 'active' : '' ?>">
             <i class="fa-solid fa-users"></i>
             <span>Employés</span>
-        </a>
-
-        <a href="field_attendance.php" class="nav-link <?= ($currentPage === 'field_attendance.php') ? 'active' : '' ?>">
-            <i class="fa-solid fa-clipboard-user"></i>
-            <span>Pointage Terrain</span>
-        </a>
-
-        <a href="team_members.php" class="nav-link <?= ($currentPage === 'team_members.php') ? 'active' : '' ?>">
-            <i class="fa-solid fa-user-gear"></i>
-            <span>Comptes d’équipe</span>
         </a>
 
         <a href="contracts.php" class="nav-link <?= (in_array($currentPage, ['contracts.php', 'view_contract.php', 'edit_contract.php'])) ? 'active' : '' ?>">
@@ -107,3 +93,16 @@ if (!$isTeamMember) {
         <div style="color: var(--text-muted); font-size: 0.7rem;"><?= htmlspecialchars($company['address'] ?? '') ?></div>
     </div>
 </aside>
+
+<nav class="bottom-nav" aria-label="Navigation rapide">
+    <a href="field_attendance.php" class="bottom-nav-link <?= ($currentPage === 'field_attendance.php') ? 'active' : '' ?>">
+        <i class="fa-solid fa-clipboard-user"></i>
+        <span>Pointage Terrain</span>
+    </a>
+    <?php if (!$isTeamMember): ?>
+        <a href="team_members.php" class="bottom-nav-link <?= ($currentPage === 'team_members.php') ? 'active' : '' ?>">
+            <i class="fa-solid fa-user-gear"></i>
+            <span>Comptes d’équipe</span>
+        </a>
+    <?php endif; ?>
+</nav>

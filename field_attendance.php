@@ -34,7 +34,7 @@ $periodMonth = (int)substr($attendanceDate, 5, 2);
 
 $stmtEmployees = $db->prepare("SELECT id, matricule, nom, prenom, date_embauche
     FROM employees
-    WHERE user_id = ? AND statut = 'actif' AND date_embauche <= ?
+    WHERE user_id = ? AND statut = 'actif' AND type_remuneration = 'journalier' AND date_embauche <= ?
     ORDER BY nom, prenom, id");
 $stmtEmployees->execute([$userId, $attendanceDate]);
 $employees = $stmtEmployees->fetchAll();
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
             try {
                 $db->beginTransaction();
                 $lockEmployees = $db->prepare("SELECT id FROM employees
-                    WHERE user_id = ? AND statut = 'actif' AND date_embauche <= ?
+                    WHERE user_id = ? AND statut = 'actif' AND type_remuneration = 'journalier' AND date_embauche <= ?
                     ORDER BY id FOR UPDATE");
                 $lockEmployees->execute([$userId, $attendanceDate]);
                 $lockEmployees->fetchAll(PDO::FETCH_COLUMN);
@@ -167,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         try {
             $db->beginTransaction();
             $lockEmployees = $db->prepare("SELECT id FROM employees
-                WHERE user_id = ? AND statut = 'actif' AND date_embauche <= ?
+                WHERE user_id = ? AND statut = 'actif' AND type_remuneration = 'journalier' AND date_embauche <= ?
                     AND NOT EXISTS (
                         SELECT 1 FROM payslips p
                         WHERE p.employee_id = employees.id AND p.type_remuneration = 'journalier'
@@ -177,14 +177,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
             $lockEmployees->execute([$userId, $attendanceDate, $periodYear, $periodMonth]);
             $eligibleIds = array_map('intval', $lockEmployees->fetchAll(PDO::FETCH_COLUMN));
 
-            $stmtDay = $db->prepare("SELECT * FROM attendance_records
-                WHERE user_id = ? AND attendance_date = ? ORDER BY employee_id FOR UPDATE");
-            $stmtDay->execute([$userId, $attendanceDate]);
+            $stmtDay = $db->prepare("SELECT ar.* FROM attendance_records ar
+                JOIN employees e ON e.id = ar.employee_id
+                WHERE ar.user_id = ? AND e.user_id = ? AND e.type_remuneration = 'journalier'
+                    AND ar.attendance_date = ?
+                ORDER BY ar.employee_id FOR UPDATE");
+            $stmtDay->execute([$userId, $userId, $attendanceDate]);
             $dayRecords = $stmtDay->fetchAll();
             $recordEmployeeIds = array_map('intval', array_column($dayRecords, 'employee_id'));
 
             if (array_diff($eligibleIds, $recordEmployeeIds)) {
-                $error = 'La validation est impossible : saisissez un pointage pour chaque salarié actif embauché à cette date.';
+                $error = 'La validation est impossible : saisissez un pointage pour chaque salarié journalier actif embauché à cette date.';
             } else {
                 foreach ($dayRecords as $record) {
                     if ($record['validation_status'] === 'validated') {
@@ -239,9 +242,10 @@ $stmtRecords = $db->prepare("SELECT ar.*, e.matricule, e.nom, e.prenom, p.slip_n
     FROM attendance_records ar
     JOIN employees e ON e.id = ar.employee_id
     LEFT JOIN payslips p ON p.id = ar.used_in_payslip_id
-    WHERE ar.user_id = ? AND ar.attendance_date = ?
+    WHERE ar.user_id = ? AND e.user_id = ? AND e.type_remuneration = 'journalier'
+        AND ar.attendance_date = ?
     ORDER BY e.nom, e.prenom");
-$stmtRecords->execute([$userId, $attendanceDate]);
+$stmtRecords->execute([$userId, $userId, $attendanceDate]);
 $records = $stmtRecords->fetchAll();
 $recordsByEmployee = [];
 $recordIds = [];
@@ -324,7 +328,7 @@ include __DIR__ . '/includes/header.php';
 <div class="metrics-grid">
     <div class="metric-card"><div class="metric-label">Présences saisies</div><div class="metric-value"><?= $presentCount ?></div></div>
     <div class="metric-card"><div class="metric-label">Pointages en attente RH</div><div class="metric-value"><?= $pendingCount ?></div></div>
-    <div class="metric-card"><div class="metric-label">Salariés attendus</div><div class="metric-value"><?= count($employees) ?></div></div>
+    <div class="metric-card"><div class="metric-label">Journaliers attendus</div><div class="metric-value"><?= count($employees) ?></div></div>
 </div>
 
 <div class="card-glass">
@@ -354,7 +358,7 @@ include __DIR__ . '/includes/header.php';
             </thead>
             <tbody>
                 <?php if (!$employees): ?>
-                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Aucun salarié actif à pointer pour cette date.</td></tr>
+                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Aucun salarié journalier actif à pointer pour cette date.</td></tr>
                 <?php else: ?>
                     <?php foreach ($employees as $employee):
                         $employeeId = (int)$employee['id'];
