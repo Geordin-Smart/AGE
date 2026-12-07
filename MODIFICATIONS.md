@@ -145,6 +145,14 @@ Fichier concerne : `generate_payslip.php`.
 
 Fichiers principaux : `config/database.php`, `install.sql`, `settings.php` et `generate_payslip.php`.
 
+## Saisie des indemnites et retenues fiscales
+
+- L'indemnite de transport et les retenues fiscales commencent a zero dans le formulaire du bulletin.
+- Aucune valeur automatique liee a la categorie ou au salaire n'est appliquee; l'utilisateur saisit les montants.
+- Les montants saisis restent affiches si le formulaire doit etre corrige avant emission.
+
+Fichier concerne : `generate_payslip.php`.
+
 ## Module Pointage Terrain
 
 - Ajout de comptes d'equipe distincts avec roles Responsable terrain et RH; le responsable saisit, le RH valide et peut emettre les bulletins.

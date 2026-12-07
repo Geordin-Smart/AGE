@@ -43,6 +43,16 @@ foreach ($employees as $e) {
 }
 
 $error = '';
+$formIndemnites = '0';
+$formRetenuesFiscales = '0';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['indemnites']) && is_scalar($_POST['indemnites'])) {
+        $formIndemnites = (string)$_POST['indemnites'];
+    }
+    if (isset($_POST['retenues_fiscales']) && is_scalar($_POST['retenues_fiscales'])) {
+        $formRetenuesFiscales = (string)$_POST['retenues_fiscales'];
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save_payslip') {
     requireValidCsrfToken();
@@ -66,8 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $tauxBase = floatval($_POST['taux_journalier_ou_base'] ?? 0);
     $nbJours = floatval($_POST['nb_jours_travailles'] ?? 30);
     $primes = floatval($_POST['primes'] ?? 0);
-    $indemnites = floatval($_POST['indemnites'] ?? 0);
-    $retenuesFiscales = floatval($_POST['retenues_fiscales'] ?? 0);
+    $indemnites = floatval($formIndemnites);
+    $retenuesFiscales = floatval($formRetenuesFiscales);
     $autresRetenues = floatval($_POST['autres_retenues'] ?? 0);
     $modePaiement = trim($_POST['mode_paiement'] ?? 'Virement bancaire (BGFI Bank)');
     $commentaires = trim($_POST['commentaires'] ?? '');
@@ -226,7 +236,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 // Calcul automatique des cotisations gabonaises pour pré-remplissage
 $baseEmp = $currentEmp ? floatval($currentEmp['salaire_base']) : 0;
 $isJournalier = ($currentEmp && $currentEmp['type_remuneration'] === 'journalier');
-$baseCalcul = $isJournalier ? ($baseEmp * 26) : $baseEmp;
 
 $dailyAttendanceCount = 0;
 $dailyPendingCount = 0;
@@ -259,9 +268,6 @@ $cotisTotalEst = (!$isJournalier && $socialRulesConfigured)
     : 0;
 $canIssuePayslip = !$isJournalier
     || (!$dailyPeriodLocked && $dailyPendingCount === 0 && $dailyAttendanceCount > 0);
-
-// Estimation IRPP / TCS Gabon (~5% à 8%)
-$impotEst = round($baseCalcul * 0.06);
 
 $pageTitle = "Générer Bulletin";
 include __DIR__ . '/includes/header.php';
@@ -351,7 +357,7 @@ include __DIR__ . '/includes/header.php';
 
             <div class="form-group">
                 <label class="form-label" for="pay_indemnites">Indemnité de Transport (FCFA)</label>
-                <input type="number" step="1" id="pay_indemnites" name="indemnites" class="form-control" value="<?= ($currentEmp && $currentEmp['categorie'] === 'Cadre') ? '45000' : '25000' ?>">
+                <input type="number" step="1" id="pay_indemnites" name="indemnites" class="form-control" value="<?= htmlspecialchars($formIndemnites) ?>">
             </div>
         </div>
 
@@ -375,7 +381,7 @@ include __DIR__ . '/includes/header.php';
 
             <div class="form-group">
                 <label class="form-label" for="pay_retenues">Retenues Fiscales Gabon (IRPP / TCS)</label>
-                <input type="number" step="1" id="pay_retenues" name="retenues_fiscales" class="form-control" value="<?= $impotEst ?>">
+                <input type="number" step="1" id="pay_retenues" name="retenues_fiscales" class="form-control" value="<?= htmlspecialchars($formRetenuesFiscales) ?>">
             </div>
         </div>
 
