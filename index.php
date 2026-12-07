@@ -152,9 +152,6 @@ if (isset($_GET['logout'])) {
             <a href="#services">Services</a>
             <a href="#fonctionnement">Pointage terrain</a>
         </nav>
-        <a class="landing-nav-cta" href="#connexion">
-            Espace client <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </a>
     </header>
 
     <main class="landing-main">
@@ -163,14 +160,6 @@ if (isset($_GET['logout'])) {
                 <p class="landing-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Une gestion RH pensée pour le Gabon</p>
                 <h1 id="landing-title">Vos équipes et votre paie, <span>enfin réunies au même endroit.</span></h1>
                 <p class="landing-lead">AGE vous aide à organiser les dossiers du personnel, suivre les présences sur chantier et préparer vos bulletins de paie depuis un espace unique.</p>
-                <div class="landing-actions">
-                    <a class="landing-primary-action" href="#connexion">
-                        Se connecter <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                    <a class="landing-secondary-action" href="#connexion" onclick="switchAuthTab('register')">
-                        Créer un compte entreprise
-                    </a>
-                </div>
                 <div class="landing-highlights" aria-label="Principaux services">
                     <span><i class="fa-solid fa-users" aria-hidden="true"></i> Personnel</span>
                     <span><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Paie</span>
